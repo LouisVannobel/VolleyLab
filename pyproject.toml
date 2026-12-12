@@ -1,0 +1,40 @@
+[project]
+name = "volleylab"
+version = "0.1.0"
+description = "Local volleyball tracking and multi-camera replay"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.167,<0.168",
+    "numpy>=2.4,<3",
+    "onnxruntime-directml==1.24.4; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "onnxruntime==1.24.4; sys_platform != 'win32' or platform_machine != 'AMD64'",
+    "opencv-python-headless>=5.1,<6",
+    "pydantic>=2.14,<3",
+    "python-multipart>=0.0.34,<0.1",
+    "scipy>=1.17,<2",
+    "starlette>=1.10,<2",
+    "uvicorn>=0.56,<0.57",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2,<3",
+    "pytest>=9,<10",
+    "ruff==0.17.7",
+]
+browser = ["playwright>=1.66,<2"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["recordings: regression tests using the private video library and detector weights"]
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["tools", "work"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "W605", "B", "UP035"]

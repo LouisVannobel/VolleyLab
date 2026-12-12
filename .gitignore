@@ -1,0 +1,37 @@
+# Local analyses and input media
+/work/
+/models/*.onnx
+*.mp4
+*.webm
+*.ogv
+*.mov
+*.avi
+*.mkv
+*.rally.json
+*.review.json
+*.pose.json
+*.upload
+
+# One-off studies for the local match library
+/tools/
+/NUIT.md
+/RECHERCHE.md
+/GUIDE-LOCAL.md
+
+# Build products, environments and editor state
+.venv*/
+node_modules/
+/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VolleyLab · Analyse 3D</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header>
+      <div class="shell nav">
+        <div class="logo"><img src="/mark.svg" width="32" height="32" />Volley<span>Lab</span></div>
+        <nav>
+          <button id="analysis" class="active" disabled><i data-lucide="box"></i>Analyse</button
+          ><button id="library" disabled><i data-lucide="film"></i>Séquences</button>
+        </nav>
+        <button id="guide" title="Guide et méthode">
+          <i data-lucide="circle-help"></i><span>Guide</span>
+        </button>
+        <button id="import" class="accent"><i data-lucide="plus"></i>Importer<span> une vidéo</span></button>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="empty" class="panel" hidden>
+        <h1>Ton premier échange</h1>
+        <p>
+          Importe un extrait de 60 secondes maximum. Commence par une vue où les lignes du terrain sont
+          visibles.
+        </p>
+        <button id="firstImport" class="accent">Choisir une vidéo</button>
+        <p>
+          Sans vidéo, lance <code>uv run python -m benchmarks.demo</code> dans le dossier du projet puis
+          actualise cette page.
+        </p>
+      </section>
+      <div class="headline" hidden>
+        <div>
+          <button id="choose">
+            <h1 id="title"></h1>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div id="meta"></div>
+        </div>
+        <div class="row">
+          <button
+            id="contacts"
+            class="outline"
+            aria-label="Annoter les contacts"
+            title="Annoter l’image en cours"
+          >
+            <i data-lucide="bookmark-plus"></i><span>Contacts</span>
+          </button>
+          <button id="export" class="outline" aria-label="Exporter">
+            <i data-lucide="download"></i>Exporter
+          </button>
+        </div>
+      </div>
+      <div id="notice" role="status">Chargement…</div>
+      <div id="checks" class="message" hidden></div>
+      <div class="layout" hidden>
+        <section class="primary">
+          <div class="panel stage">
+            <div id="viewport">
+              <div id="world"></div>
+              <div id="labels"></div>
+              <div id="movie" hidden>
+                <video muted playsinline preload="auto"></video><canvas width="1280" height="720"></canvas>
+              </div>
+              <div class="toolbar">
+                <div class="seg">
+                  <button id="d3" class="on"><i data-lucide="box"></i>3D</button
+                  ><button id="d2"><i data-lucide="scan"></i>2D</button
+                  ><button id="source"><i data-lucide="video"></i>Vidéo</button>
+                </div>
+                <div class="actions">
+                  <button id="layers" title="Éléments visibles"><i data-lucide="layers"></i></button>
+                  <button id="reset" title="Recentrer la vue"><i data-lucide="focus"></i></button>
+                  <button id="full" title="Plein écran"><i data-lucide="maximize"></i></button>
+                </div>
+              </div>
+              <div id="layerpanel" hidden>
+                <label><input id="tagToggle" type="checkbox" checked /> Identifiants</label>
+                <label><input id="ballToggle" type="checkbox" checked /> Trajet du ballon</label>
+                <label><input id="lineToggle" type="checkbox" checked /> Tracé de la piste</label>
+                <label><input id="showAll" type="checkbox" /> Tous les tracés</label>
+              </div>
+              <div class="viewbottom">
+                <div class="legend">
+                  <span class="teamA">Camp A</span><span class="teamB">Camp B</span
+                  ><span class="yellow" id="ballLegend">Ballon</span>
+                </div>
+                <select id="angle" aria-label="Angle de vue">
+                  <option value="persp">Vue libre</option>
+                  <option value="a">Fond A</option>
+                  <option value="b">Fond B</option>
+                  <option value="side">Latérale</option>
+                </select>
+                <select hidden id="camera" aria-label="Caméra source"></select>
+              </div>
+            </div>
+            <div class="timeline">
+              <div id="seek">
+                <div id="ticks"></div>
+                <input
+                  id="time"
+                  type="range"
+                  min="0"
+                  max="1"
+                  value="0"
+                  step="1"
+                  aria-label="Instant de l’échange"
+                />
+                <div id="events"></div>
+              </div>
+              <div class="transport">
+                <span class="timecode"
+                  ><b id="elapsed">0,00</b> <span>/</span> <span id="duration"></span
+                ></span>
+                <div class="controls">
+                  <button id="home" title="Début"><i data-lucide="skip-back"></i></button
+                  ><button id="back" title="Image précédente (←)"><i data-lucide="step-back"></i></button
+                  ><button id="play" aria-pressed="false" class="accent" title="Lecture / pause (espace)">
+                    <i data-lucide="play"></i><i data-lucide="pause"></i></button
+                  ><button id="forward" title="Image suivante (→)"><i data-lucide="step-forward"></i></button
+                  ><button id="end" title="Fin"><i data-lucide="skip-forward"></i></button>
+                </div>
+                <div class="speed">
+                  <button id="loop" title="Lecture en boucle"><i data-lucide="repeat"></i></button
+                  ><select id="speed" aria-label="Vitesse de lecture">
+                    <option value=".25">0,25×</option>
+                    <option value=".5">0,5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.5">1,5×</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <section class="panel poses" id="posePanel" hidden>
+            <button type="button" class="outline" id="poseAction" aria-pressed="false">
+              Calculer les squelettes
+            </button>
+            <span id="poseDetails"></span>
+            <select id="jointChoice" aria-label="Évolution des angles" hidden>
+              <option value="2">Genoux</option>
+              <option value="0">Coudes</option>
+            </select>
+            <div id="jointHistory" hidden>
+              <div><span>180°</span><span>90°</span><span>0°</span></div>
+              <svg
+                role="img"
+                aria-label="Angles gauche et droit sur la portion sélectionnée"
+                viewBox="0 0 900 100"
+                preserveAspectRatio="none"
+              >
+                <path d="M0 50H900" stroke="#424b5a" stroke-dasharray="4 4" />
+                <path id="leftJoint" stroke="#69b5ff" />
+                <path id="rightJoint" stroke="#ffae69" />
+                <path id="jointCursor" d="M0 0V100" stroke="white" />
+              </svg>
+              <div class="limbLegend">
+                <span>Gauche</span><span>Droite</span><span id="jointPeriod"></span>
+              </div>
+            </div>
+          </section>
+          <section class="panel chart">
+            <div class="row">
+              <h2>
+                <i data-lucide="volleyball" class="yellow"></i><span id="ballTitle">Hauteur du ballon</span>
+              </h2>
+              <span id="ballType" class="badge"></span><b id="altitude"></b>
+            </div>
+            <div id="altplot"></div>
+            <div id="depth" hidden>
+              <span id="depthRead"></span>
+              <button id="nextWeak" type="button" title="Aller à la prochaine triangulation fragile"></button>
+            </div>
+            <div id="changes" hidden></div>
+          </section>
+        </section>
+        <aside class="panel">
+          <div class="row">
+            <h2>Déplacements</h2>
+            <button id="info" title="Comment lire les chiffres ?"><i data-lucide="info"></i></button>
+          </div>
+          <div class="teams">
+            <button id="A" class="on"><span class="teamA">Camp A</span></button
+            ><button id="B"><span class="teamB">Camp B</span></button>
+          </div>
+          <div id="imageHelp" hidden>
+            <p>Tracés en pixels. Les pistes peuvent inclure des personnes hors du jeu.</p>
+            <button id="recalibrate" class="outline">Placer les repères du terrain</button>
+          </div>
+          <div id="numbering" class="quiet" hidden></div>
+          <div id="roster"></div>
+          <div class="detail">
+            <div class="row">
+              <h2 id="who"></h2>
+              <button id="shirt" title="Confirmer le maillot pour cette portion"></button>
+              <span class="quiet" id="status"></span>
+            </div>
+            <select id="portion" aria-label="Portion de trajet" hidden></select>
+            <div id="map"></div>
+            <div id="metrics"></div>
+            <div id="motionStats" hidden>
+              <button id="peakJump" type="button"></button>
+              <span id="peakSupport"></span>
+              <button id="peakGap" type="button" hidden></button>
+              <span id="assistance" hidden></span>
+              <span id="discarded" hidden></span>
+              <span id="peakNotice" hidden
+                >La moyenne du trajet dépasse le pic observé. Seuls les intervalles retenus servent à calculer
+                le pic.</span
+              >
+            </div>
+          </div>
+        </aside>
+      </div>
+      <footer hidden>
+        <span id="foot"></span
+        ><button id="method">Sources et méthode <i data-lucide="arrow-up-right"></i></button>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div id="modal"></div>
+      <button id="close" title="Fermer"><i data-lucide="x"></i></button>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
